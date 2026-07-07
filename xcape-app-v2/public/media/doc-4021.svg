@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" font-family="Georgia, serif">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#efe6cf"/>
+      <stop offset="1" stop-color="#d9c9a3"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="#14141f"/>
+  <g transform="rotate(-3 200 150)">
+    <path d="M60 40 L340 32 L348 236 L214 258 L196 240 L64 252 Z" fill="url(#paper)" stroke="#8a7a55" stroke-width="2"/>
+    <text x="90" y="80" font-size="18" fill="#4a3d26">기밀 문서 No.7</text>
+    <line x1="88" y1="94" x2="310" y2="90" stroke="#8a7a55" stroke-width="1"/>
+    <text x="90" y="126" font-size="13" fill="#5c4d30">보관실 <tspan font-weight="bold" font-size="20" fill="#7a1f1f">4</tspan>층, 서가 <tspan font-weight="bold" font-size="20" fill="#7a1f1f">0</tspan>번,</text>
+    <text x="90" y="156" font-size="13" fill="#5c4d30">선반 <tspan font-weight="bold" font-size="20" fill="#7a1f1f">2</tspan>단, <tspan font-weight="bold" font-size="20" fill="#7a1f1f">1</tspan>번째 상자.</text>
+    <text x="90" y="196" font-size="12" fill="#6b5a38">— 순서대로 열람할 것 —</text>
+    <text x="90" y="228" font-size="11" fill="#93805a" font-style="italic">서랍의 잠금장치는 이 순서를 기억한다.</text>
+  </g>
+</svg>
