@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DOLL CLOSET — 나를 닮은 종이인형 옷장</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ---------- tokens: 스티커시트 낮 / 요정고양이 밤 ---------- */
+:root{
+  --paper:#CFE2F8;          /* 스티커 시트 하늘색 */
+  --paper-deep:#B9D4F2;
+  --card:#FFFFFF;
+  --card-soft:#F3F8FF;
+  --ink:#3A4A68;
+  --ink-soft:#7488A8;
+  --line:#A9C8EE;
+  --accent:#7FB0E8;
+  --pink:#F5A8CC;
+  --pink-deep:#E87FB0;
+  --butter:#FFDF8E;
+  --lcd:#E9C8D9;
+  --lcd-ink:#2B2133;
+  --shadow:rgba(112,152,208,.35);
+  --sticker-edge:#FFFFFF;
+  --glow:transparent;
+  --good:#4CAF8B;
+  --warn:#E8956B;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#131020;
+    --paper-deep:#1A1630;
+    --card:#201B36;
+    --card-soft:#28224200;
+    --ink:#F2E8F6;
+    --ink-soft:#A697BE;
+    --line:#3C3460;
+    --accent:#8FB4EE;
+    --shadow:rgba(0,0,0,.55);
+    --sticker-edge:#3C3460;
+    --glow:rgba(245,168,204,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131020; --paper-deep:#1A1630; --card:#201B36; --card-soft:#28224200;
+  --ink:#F2E8F6; --ink-soft:#A697BE; --line:#3C3460; --accent:#8FB4EE;
+  --shadow:rgba(0,0,0,.55); --sticker-edge:#3C3460; --glow:rgba(245,168,204,.35);
+}
+:root[data-theme="light"]{
+  --paper:#CFE2F8; --paper-deep:#B9D4F2; --card:#FFFFFF; --card-soft:#F3F8FF;
+  --ink:#3A4A68; --ink-soft:#7488A8; --line:#A9C8EE; --accent:#7FB0E8;
+  --shadow:rgba(112,152,208,.35); --sticker-edge:#FFFFFF; --glow:transparent;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,system-ui,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:6px}
+
+/* ---------- 떠다니는 하트·구름 배경 ---------- */
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+.float{position:absolute;opacity:.55;animation:drift 9s ease-in-out infinite alternate}
+.float.heart{color:var(--pink);font-size:22px;text-shadow:0 2px 0 var(--sticker-edge)}
+.float.star{color:var(--butter);font-size:16px}
+.float.cloud{width:90px;height:30px;background:var(--card);border-radius:30px;box-shadow:22px -12px 0 -4px var(--card), -20px -10px 0 -6px var(--card);opacity:.7}
+@keyframes drift{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-22px) rotate(6deg)}}
+@media (prefers-reduced-motion: reduce){.float{animation:none}}
+
+#wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:16px 16px 48px}
+
+/* ---------- LCD 픽셀 헤더 (폴더폰 오마주) ---------- */
+#lcd{
+  background:var(--lcd);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(43,33,51,.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(43,33,51,.07) 0 1px, transparent 1px 4px);
+  border:4px solid var(--card);
+  border-radius:18px;
+  box-shadow:0 6px 0 var(--shadow), inset 0 0 24px rgba(43,33,51,.14);
+  padding:12px 18px 10px;
+  position:relative;
+  overflow:hidden;
+}
+#lcd .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#lcd .title{
+  font-weight:800;font-size:clamp(20px,4vw,30px);letter-spacing:2px;color:var(--lcd-ink);
+  text-wrap:balance;
+}
+#lcd .title small{display:block;font-size:12px;font-weight:700;letter-spacing:3px;opacity:.75;margin-top:2px}
+.lcdicons{display:flex;gap:10px;align-items:center;color:var(--lcd-ink);font-weight:800;letter-spacing:1px;font-size:12px}
+.batt{display:inline-flex;gap:2px;padding:2px;border:2px solid var(--lcd-ink);border-radius:3px}
+.batt i{width:5px;height:10px;background:var(--lcd-ink);display:block}
+#pxcat{width:4px;height:4px;position:absolute;bottom:22px;left:-64px;animation:walk 14s linear infinite}
+@keyframes walk{from{left:-64px}to{left:110%}}
+@media (prefers-reduced-motion: reduce){#pxcat{animation:none;left:24px}}
+
+/* ---------- 레이아웃 ---------- */
+#main{display:grid;grid-template-columns:minmax(300px,5fr) minmax(320px,6fr);gap:18px;margin-top:18px;align-items:start}
+@media (max-width:760px){#main{grid-template-columns:1fr}}
+
+/* ---------- 무대 (인형) ---------- */
+#stage{
+  background:linear-gradient(180deg,var(--card-soft), transparent 70%);
+  border:3px dashed var(--line);
+  border-radius:22px;
+  padding:10px 8px 16px;
+  position:relative;
+  text-align:center;
+}
+#stage .nametag{
+  display:inline-block;background:var(--card);border-radius:999px;padding:6px 18px;
+  font-weight:800;font-size:14px;letter-spacing:1px;color:var(--ink);
+  box-shadow:0 3px 0 var(--shadow);margin-top:4px;
+}
+#dollbox{filter:drop-shadow(0 0 1.5px var(--sticker-edge)) drop-shadow(0 0 1.5px var(--sticker-edge)) drop-shadow(0 5px 6px var(--shadow))}
+#dollbox svg{width:min(78%,300px);height:auto;display:block;margin:0 auto}
+#stage .stagebtns{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+
+/* ---------- 스티커 버튼 ---------- */
+.stbtn{
+  border:3px solid var(--sticker-edge);
+  background:var(--pink);color:#fff;font-weight:800;font-size:14px;
+  padding:9px 18px;border-radius:999px;
+  box-shadow:0 4px 0 var(--shadow);
+  transition:transform .12s;
+}
+.stbtn.blue{background:var(--accent)}
+.stbtn.ghost{background:var(--card);color:var(--ink)}
+.stbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+
+/* ---------- 패널 (스티커 시트) ---------- */
+#panel{background:var(--card-soft);border-radius:22px;padding:14px;border:3px solid var(--sticker-edge);box-shadow:0 6px 0 var(--shadow)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{
+  flex:1;border:3px solid var(--sticker-edge);border-radius:14px 14px 4px 4px;
+  background:var(--paper-deep);color:var(--ink);font-weight:800;font-size:14px;padding:10px 4px;
+  position:relative;letter-spacing:1px;
+}
+.tab[aria-selected="true"]{background:var(--card);box-shadow:0 4px 0 var(--shadow)}
+.tab[aria-selected="true"]::after{content:"♥";position:absolute;top:-11px;right:8px;color:var(--pink);font-size:13px;text-shadow:0 1px 0 var(--sticker-edge)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+.item{
+  position:relative;background:var(--card);border:3px solid var(--sticker-edge);
+  border-radius:16px;padding:22px 8px 10px;text-align:center;
+  box-shadow:0 4px 0 var(--shadow);
+  transition:transform .12s;
+}
+.item::before{ /* 종이인형 탭 */
+  content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-2deg);
+  width:34px;height:14px;background:var(--card);border:2px solid var(--line);border-bottom:none;
+  border-radius:5px 5px 0 0;
+}
+.item:hover{transform:translateY(-3px)}
+.item.on{outline:3px dashed var(--pink);outline-offset:4px}
+.item.on::after{content:"✂ 입는 중";position:absolute;top:-13px;left:-7px;background:var(--pink);color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:2px solid var(--sticker-edge);transform:rotate(-6deg)}
+.item svg{width:100%;height:96px;display:block}
+.item .nm{font-size:12.5px;font-weight:700;margin-top:6px;line-height:1.35}
+.item .meta{font-size:11.5px;color:var(--ink-soft);margin-top:3px;font-variant-numeric:tabular-nums}
+.item .meta b{color:var(--pink-deep)}
+.item .hearts{font-size:11px;letter-spacing:1px;margin-top:3px;color:var(--pink-deep)}
+.shopchip{position:absolute;top:6px;right:6px;background:var(--butter);color:#7A5A16;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;border:2px solid var(--sticker-edge)}
+
+/* ---------- 핏 판정 바 ---------- */
+#fitbar{
+  margin-top:14px;background:var(--card);border:3px solid var(--sticker-edge);border-radius:16px;
+  padding:12px 14px;box-shadow:0 4px 0 var(--shadow);min-height:64px;
+}
+#fitbar .fname{font-weight:800;font-size:14px}
+#fitbar .fhearts{color:var(--pink-deep);letter-spacing:2px;font-size:14px}
+#fitbar p{margin:5px 0 0;font-size:13px;line-height:1.55}
+#fitbar .buy{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+#fitbar .price{font-weight:800;font-variant-numeric:tabular-nums}
+.ok{color:var(--good);font-weight:700}
+.no{color:var(--warn);font-weight:700}
+
+/* ---------- 마이돌 컨트롤 ---------- */
+.ctl{background:var(--card);border:3px solid var(--sticker-edge);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 4px 0 var(--shadow)}
+.ctl h4{margin:0 0 8px;font-size:13px;letter-spacing:2px;color:var(--ink-soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--accent);border-color:var(--sticker-edge);color:#fff;box-shadow:0 3px 0 var(--shadow)}
+.sl{display:flex;align-items:center;gap:10px;margin:8px 0}
+.sl label{font-size:13px;font-weight:700;width:56px}
+.sl output{font-size:13px;font-weight:800;width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.sl input{flex:1;accent-color:var(--pink)}
+.swatch{width:30px;height:30px;border-radius:50%;border:3px solid var(--sticker-edge);box-shadow:0 2px 0 var(--shadow)}
+.swatch.on{outline:3px dashed var(--pink);outline-offset:2px}
+.headpick{display:flex;gap:10px;flex-wrap:wrap}
+.headpick button{width:64px;height:64px;border-radius:16px;border:3px solid var(--line);background:var(--card-soft);padding:4px}
+.headpick button.on{border-color:var(--pink);background:var(--card);box-shadow:0 3px 0 var(--shadow)}
+.headpick svg{width:100%;height:100%}
+.sizebadge{display:inline-block;background:var(--butter);color:#7A5A16;font-weight:800;border-radius:999px;padding:3px 12px;font-size:12px;border:2px solid var(--sticker-edge)}
+.resetlink{background:none;border:none;color:var(--ink-soft);font-size:12px;text-decoration:underline;margin-top:4px}
+
+/* ---------- 온보딩 ---------- */
+#onboard{
+  position:fixed;inset:0;z-index:20;background:var(--paper);
+  display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;
+}
+#onboard[hidden]{display:none}
+.obcard{
+  width:min(560px,100%);background:var(--card);border:4px solid var(--sticker-edge);
+  border-radius:26px;box-shadow:0 8px 0 var(--shadow);padding:26px 24px;text-align:center;
+}
+.obcard h1{margin:0;font-size:24px;font-weight:800;letter-spacing:1px;text-wrap:balance}
+.obcard .sub{color:var(--ink-soft);font-size:14px;margin:8px 0 18px;line-height:1.6}
+.paws{display:flex;gap:8px;justify-content:center;margin-bottom:14px;font-size:16px}
+.paws span{opacity:.25}.paws span.on{opacity:1}
+.typegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.typegrid button{border:3px solid var(--line);border-radius:16px;background:var(--card-soft);padding:10px 6px;font-weight:800;color:var(--ink)}
+.typegrid button.on{border-color:var(--pink);background:var(--card);box-shadow:0 4px 0 var(--shadow)}
+.typegrid svg{width:100%;height:110px}
+.typegrid small{display:block;font-weight:600;color:var(--ink-soft);font-size:11px;margin-top:4px;line-height:1.4}
+.obnav{display:flex;justify-content:center;gap:10px;margin-top:20px}
+
+/* ---------- 토스트 ---------- */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);
+  background:var(--lcd-ink);color:#FFE3F1;font-weight:700;font-size:14px;
+  padding:11px 22px;border-radius:999px;border:3px solid var(--pink);
+  transition:transform .25s;z-index:30;box-shadow:0 6px 16px rgba(0,0,0,.25);
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+footer{margin-top:26px;text-align:center;color:var(--ink-soft);font-size:12px;letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<div id="sky"></div>
+
+<div id="wrap">
+  <header id="lcd">
+    <div class="row">
+      <div class="lcdicons">✉ <span aria-hidden="true">🐾</span></div>
+      <div class="title">DOLL CLOSET<small>나를 닮은 종이인형 옷장</small></div>
+      <div class="lcdicons"><span class="batt" aria-label="배터리"><i></i><i></i><i></i></span></div>
+    </div>
+    <div id="pxcat" aria-hidden="true"></div>
+  </header>
+
+  <div id="main">
+    <section id="stage" aria-label="내 인형">
+      <div id="dollbox"></div>
+      <div><span class="nametag" id="nametag"></span></div>
+      <div class="stagebtns">
+        <button class="stbtn" id="saveLook">♥ 오늘의 룩 저장</button>
+        <button class="stbtn blue" id="undressAll">전부 벗기기</button>
+      </div>
+    </section>
+
+    <section id="panel" aria-label="옷장 패널">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="closet">내 옷장</button>
+        <button class="tab" role="tab" data-tab="shop">위시샵</button>
+        <button class="tab" role="tab" data-tab="mydoll">마이돌</button>
+      </div>
+      <div id="panelbody"></div>
+      <div id="fitbar" hidden></div>
+    </section>
+  </div>
+
+  <footer>PAPER DOLL PROTOTYPE ♥ 설정은 이 기기에만 저장돼요</footer>
+</div>
+
+<div id="onboard">
+  <div class="obcard" id="obcard"></div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =============== 데이터 =============== */
+const TYPES = {
+  '스트레이트': {sh:33, wa:26, hip:31, desc:'상체에 볼륨 · 허리선 직선'},
+  '웨이브':     {sh:28, wa:21, hip:34, desc:'어깨 좁고 허리 잘록 · 하체 볼륨'},
+  '내추럴':     {sh:36, wa:27, hip:30, desc:'골격 뚜렷 · 어깨 프레임'},
+};
+const SKINS = ['#F6D7BE','#EEC39A','#C98F63','#8D5A3B'];
+const HEADS = ['plush','bunny','pixel','fairy'];
+const HEADNAME = {plush:'고양이 인형', bunny:'토끼 마스코트', pixel:'픽셀 냥이', fairy:'요정 냥이'};
+const ORDER = ['S','M','L','XL'];
+
+const ITEMS = [
+  {id:'flowerTop', name:'하늘 플라워 퍼프 탑', cat:'top', owned:true,  sizes:['S','M','L'],      best:['웨이브','스트레이트'], hug:false, thumb:'46 92 108 72'},
+  {id:'jeans',     name:'화이트 하이웨스트 진', cat:'bottom', owned:true, sizes:['S','M','L','XL'], best:['스트레이트','내추럴'], hug:false, thumb:'50 148 100 190'},
+  {id:'shorts',    name:'화이트 데님 숏츠', cat:'bottom', owned:true,  sizes:['S','M'],          best:['웨이브','스트레이트'], hug:true,  thumb:'52 148 96 104'},
+  {id:'hoodie',    name:'베이비블루 후드 점퍼', cat:'outer', owned:true, sizes:['M','L','XL'],    best:['내추럴','스트레이트','웨이브'], hug:false, thumb:'34 84 132 138'},
+  {id:'sneakers',  name:'클라우드 스니커즈', cat:'shoes', owned:true,  sizes:['S','M','L','XL'], best:['스트레이트','웨이브','내추럴'], hug:false, thumb:'52 360 96 52'},
+  {id:'heartGlasses', name:'하트 선글라스', cat:'acc', owned:true, sizes:['FREE'], best:['스트레이트','웨이브','내추럴'], hug:false, thumb:'70 40 60 40'},
+  {id:'bodycon',   name:'베이비블루 슬립 원피스', cat:'dress', owned:false, price:29900, shop:'지그재그', sizes:['S','M'], best:['웨이브'], hug:true,  thumb:'52 94 96 176'},
+  {id:'tiered',    name:'화이트 티어드 원피스', cat:'dress', owned:false, price:42000, shop:'무신사', sizes:['S','M','L','XL'], best:['스트레이트','웨이브','내추럴'], hug:false, thumb:'34 96 132 234'},
+  {id:'balletTop', name:'리본 발레코어 탑', cat:'top', owned:false, price:24000, shop:'에이블리', sizes:['S'], best:['웨이브'], hug:true, thumb:'50 96 100 66'},
+  {id:'miniBag',   name:'파스텔 미니백', cat:'acc', owned:false, price:19900, shop:'지그재그', sizes:['FREE'], best:['스트레이트','웨이브','내추럴'], hug:false, thumb:'118 168 44 52'},
+];
+const byId = id => ITEMS.find(i=>i.id===id);
+
+/* =============== 상태 =============== */
+const DEFAULT = {type:'웨이브', height:162, weight:52, skin:0, head:'plush',
+  worn:{top:null,bottom:null,dress:null,outer:null,shoes:null,acc:[]},
+  tab:'closet', selected:null, onboarded:false, obStep:0};
+let S;
+try{ S = Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem('dollcloset')||'{}')); }
+catch(e){ S = Object.assign({}, DEFAULT); }
+S.worn = Object.assign({}, DEFAULT.worn, S.worn); S.worn.acc = S.worn.acc||[];
+function save(){ try{ localStorage.setItem('dollcloset', JSON.stringify(S)); }catch(e){} }
+
+/* =============== 사이즈 · 핏 =============== */
+function mySize(st){ const d = st.weight-(st.height-110); return d<-4?'S':d<4?'M':d<12?'L':'XL'; }
+function fitOf(item, st){
+  st = st||S;
+  const sz = mySize(st);
+  const free = item.sizes[0]==='FREE';
+  const maxIdx = free?99:Math.max(...item.sizes.map(s=>ORDER.indexOf(s)));
+  const myIdx = ORDER.indexOf(sz);
+  const typeOk = item.best.includes(st.type);
+  const sizeOk = free || myIdx <= maxIdx;
+  const snug = !free && item.hug && myIdx === maxIdx;
+  let hearts = 1 + (typeOk?1:0) + (sizeOk&&!snug?1:0);
+  const typeMsg = typeOk
+    ? `${st.type} 체형에 찰떡이에요`
+    : `${st.type} 체형엔 실루엣이 살짝 아쉬울 수 있어요`;
+  let sizeMsg;
+  if(free) sizeMsg = '프리 사이즈예요';
+  else if(!sizeOk) sizeMsg = `이 옷은 ${item.sizes[item.sizes.length-1]}까지만 나와요 — 추천 사이즈 ${sz}가 없어요`;
+  else if(snug) sizeMsg = `추천 사이즈 ${sz} 있음 · 밀착 핏이라 딱 붙어요`;
+  else sizeMsg = `추천 사이즈 ${sz} 재고 있어요`;
+  return {hearts, typeOk, sizeOk, snug, typeMsg, sizeMsg, sz};
+}
+
+/* =============== 인형 지오메트리 =============== */
+const SHO=104, WAI=164, HIPY=200, CRO=217;
+function bodyP(st){
+  const t = TYPES[st.type];
+  const w = 0.78 + (st.weight-40)*0.008;
+  const legLen = 0.9 + (st.height-145)*0.004;
+  return {sh:t.sh*w, wa:t.wa*w, hip:t.hip*w, w, legLen, ankle: CRO + 175*legLen};
+}
+const DEFP = bodyP({type:'웨이브', weight:52, height:162});
+function torsoPath(p){
+  const {sh,wa,hip}=p, L=100;
+  return `M ${L-sh} ${SHO}
+    C ${L-sh-2} 128 ${L-wa-5} 146 ${L-wa} ${WAI}
+    C ${L-wa+1} 178 ${L-hip-1} 186 ${L-hip} ${HIPY}
+    Q ${L-hip} 214 ${L-hip*0.45} ${CRO}
+    L ${L+hip*0.45} ${CRO}
+    Q ${L+hip} 214 ${L+hip} ${HIPY}
+    C ${L+hip+1} 186 ${L+wa-1} 178 ${L+wa} ${WAI}
+    C ${L+wa+5} 146 ${L+sh+2} 128 ${L+sh} ${SHO}
+    Q 100 97 ${L-sh} ${SHO} Z`;
+}
+function limbs(p, skin){
+  const a = `stroke="${skin}" stroke-width="13" stroke-linecap="round"`;
+  const lg = `stroke="${skin}" stroke-width="15" stroke-linecap="round"`;
+  const lx = p.hip*0.5, ank = p.ankle-7;
+  return `
+   <line x1="${100-p.sh+3}" y1="110" x2="${100-p.sh-11}" y2="194" ${a}/>
+   <line x1="${100+p.sh-3}" y1="110" x2="${100+p.sh+11}" y2="194" ${a}/>
+   <line x1="${100-lx}" y1="210" x2="${100-11}" y2="${ank}" ${lg}/>
+   <line x1="${100+lx}" y1="210" x2="${100+11}" y2="${ank}" ${lg}/>`;
+}
+function underwear(p){
+  const cw=(p.sh+p.wa)/2+3;
+  return `
+   <rect x="${100-cw}" y="117" width="${cw*2}" height="22" rx="10" fill="#A9CDF3" stroke="var(--line)" stroke-width="1.5"/>
+   <path d="M ${100-p.hip*0.72} 194 Q 100 201 ${100+p.hip*0.72} 194 L ${100+p.hip*0.45} 212 Q 100 224 ${100-p.hip*0.45} 212 Z"
+     fill="#A9CDF3" stroke="var(--line)" stroke-width="1.5"/>`;
+}
+function pedestal(){
+  return `
+   <g>
+    <rect x="52" y="404" width="96" height="24" rx="6" fill="#BBD7F6"/>
+    <rect x="52" y="404" width="96" height="24" rx="6" fill="url(#stripes)"/>
+    <ellipse cx="100" cy="404" rx="48" ry="10" fill="#E7F1FC" stroke="#BBD7F6" stroke-width="2"/>
+    ${heart(100,421,5,'#FFFFFF')}
+   </g>`;
+}
+function heart(cx,cy,s,fill){
+  return `<path d="M ${cx} ${cy+s*0.9} C ${cx-s*1.5} ${cy-s*0.25} ${cx-s*0.62} ${cy-s*1.15} ${cx} ${cy-s*0.4}
+   C ${cx+s*0.62} ${cy-s*1.15} ${cx+s*1.5} ${cy-s*0.25} ${cx} ${cy+s*0.9} Z" fill="${fill}"/>`;
+}
+
+/* =============== 머리 =============== */
+function headSVG(kind){
+  if(kind==='plush') return `
+   <g>
+    <path d="M74 46 L64 16 L94 31 Z" fill="#F1E2CF" stroke="#DCC7AD" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M126 46 L136 16 L106 31 Z" fill="#F1E2CF" stroke="#DCC7AD" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M77 42 L71 24 L90 34 Z" fill="#F5B8CE"/>
+    <path d="M123 42 L129 24 L110 34 Z" fill="#F5B8CE"/>
+    <ellipse cx="100" cy="58" rx="33" ry="30" fill="#F5E9DC" stroke="#DCC7AD" stroke-width="2"/>
+    <path d="M70 50 Q100 41 130 50" fill="none" stroke="#DCC7AD" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <path d="M85 60 q5 6 10 0 M105 60 q5 6 10 0" fill="none" stroke="#5A4632" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M97 69 L103 69 L100 73 Z" fill="#E87FB0"/>
+    <path d="M100 73 q0 4 -5 5 M100 73 q0 4 5 5" fill="none" stroke="#5A4632" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="77" cy="68" r="4.5" fill="#F5B8CE" opacity=".55"/><circle cx="123" cy="68" r="4.5" fill="#F5B8CE" opacity=".55"/>
+   </g>`;
+  if(kind==='bunny') return `
+   <g>
+    <ellipse cx="87" cy="18" rx="9" ry="25" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+    <ellipse cx="113" cy="18" rx="9" ry="25" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+    <ellipse cx="87" cy="20" rx="4" ry="16" fill="#F8D3E2"/>
+    <ellipse cx="113" cy="20" rx="4" ry="16" fill="#F8D3E2"/>
+    <ellipse cx="100" cy="58" rx="31" ry="28" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+    <ellipse cx="88" cy="58" rx="4.5" ry="7" fill="#5B7FD6"/>
+    <ellipse cx="112" cy="58" rx="4.5" ry="7" fill="#5B7FD6"/>
+    <circle cx="86.5" cy="55.5" r="1.6" fill="#fff"/><circle cx="110.5" cy="55.5" r="1.6" fill="#fff"/>
+    <path d="M97 70 q3 3 6 0" fill="none" stroke="#E87FB0" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="79" cy="66" r="4" fill="#F8D3E2"/><circle cx="121" cy="66" r="4" fill="#F8D3E2"/>
+   </g>`;
+  if(kind==='pixel') return `
+   <g>
+    <rect x="67" y="26" width="66" height="60" rx="10" fill="#E9C8D9" stroke="#C9A3B8" stroke-width="2"/>
+    <g fill="#2B2133">
+      <rect x="79" y="36" width="6" height="6"/><rect x="85" y="42" width="6" height="6"/>
+      <rect x="115" y="36" width="6" height="6"/><rect x="109" y="42" width="6" height="6"/>
+      <rect x="85" y="48" width="30" height="18"/>
+      <rect x="79" y="54" width="6" height="12"/><rect x="115" y="54" width="6" height="12"/>
+      <rect x="91" y="54" width="4" height="4" fill="#E9C8D9"/><rect x="105" y="54" width="4" height="4" fill="#E9C8D9"/>
+      <rect x="97" y="62" width="6" height="4" fill="#E9C8D9"/>
+      <rect x="71" y="56" width="6" height="3"/><rect x="123" y="56" width="6" height="3"/>
+    </g>
+    <g fill="#E87FB0"><rect x="120" y="74" width="4" height="4"/><rect x="124" y="70" width="4" height="4"/><rect x="128" y="74" width="4" height="4"/><rect x="124" y="78" width="4" height="4"/></g>
+   </g>`;
+  return `
+   <g>
+    <g filter="url(#soft)" opacity=".8">
+      <path d="M74 44 L68 18 L88 32 Q100 26 112 32 L132 18 L126 44 Q134 56 128 70 Q114 84 86 84 Q66 56 74 44 Z" fill="#F5A8CC"/>
+    </g>
+    <path d="M76 44 L71 21 L89 33 Q100 28 111 33 L129 21 L124 44 Q131 55 126 68 Q113 81 87 81 Q69 55 76 44 Z"
+      fill="url(#fairyG)" stroke="#F5A8CC" stroke-width="1.5"/>
+    <ellipse cx="139" cy="52" rx="7" ry="17" fill="#F5A8CC" opacity=".65" transform="rotate(28 139 52)" filter="url(#soft)"/>
+    <ellipse cx="148" cy="62" rx="5" ry="12" fill="#F8C6DD" opacity=".6" transform="rotate(40 148 62)" filter="url(#soft)"/>
+    <path d="M88 57 q4 5 8 0 M106 57 q4 5 8 0" fill="none" stroke="#B04E7E" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M60 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#FFDF8E"/>
+    <circle cx="146" cy="30" r="2.4" fill="#FFDF8E"/>
+   </g>`;
+}
+
+/* =============== 옷 =============== */
+const GARB = {
+  flowerTop(p){
+    const cw = p.sh+3, flowers = [[-14,124],[6,132],[14,118]].map(([dx,dy])=>
+      `<g transform="translate(${100+dx} ${dy})"><circle r="2.4" fill="#fff"/><circle cx="4" r="2.4" fill="#fff"/><circle cx="-4" r="2.4" fill="#fff"/><circle cy="4" r="2.4" fill="#fff"/><circle cy="-4" r="2.4" fill="#fff"/><circle r="1.7" fill="#FFDF8E"/></g>`).join('');
+    return `
+     <circle cx="${100-p.sh-6}" cy="115" r="11.5" fill="#BFDCF8" stroke="var(--line)" stroke-width="1.6"/>
+     <circle cx="${100+p.sh+6}" cy="115" r="11.5" fill="#BFDCF8" stroke="var(--line)" stroke-width="1.6"/>
+     <path d="M ${100-cw} 108 Q 100 101 ${100+cw} 108 L ${100+cw-2} 148 Q 100 154 ${100-cw+2} 148 Z"
+       fill="#BFDCF8" stroke="var(--line)" stroke-width="1.8"/>
+     <path d="M ${100-cw} 108 Q 100 101 ${100+cw} 108" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 3"/>
+     ${flowers}`;
+  },
+  balletTop(p){
+    const top=p.sh-1, bot=p.wa+6;
+    return `
+     <path d="M ${100-top} 108 Q 100 103 ${100+top} 108 L ${100+bot} 152 Q 100 158 ${100-bot} 152 Z"
+       fill="#FBE3EE" stroke="#E9B6CE" stroke-width="1.8"/>
+     <path d="M 100 122 L 88 114 Q 84 122 88 128 Z M 100 122 L 112 114 Q 116 122 112 128 Z" fill="#F5A8CC"/>
+     <circle cx="100" cy="122" r="3.4" fill="#E87FB0"/>
+     <path d="M 100 125 q -3 12 -7 18 M 100 125 q 3 12 7 18" fill="none" stroke="#F5A8CC" stroke-width="1.8"/>`;
+  },
+  jeans(p){
+    const wb=p.wa+7, lc=p.hip*0.55, aw=8.5, ank=p.ankle-14;
+    return `
+     <rect x="${100-wb}" y="156" width="${wb*2}" height="12" rx="4" fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8"/>
+     <circle cx="100" cy="162" r="2" fill="var(--line)"/>
+     <path d="M ${100-p.hip-4} 168 L ${100-lc-aw} ${ank} L ${100-lc+aw} ${ank} L ${100-2} 224 L ${100+2} 224 L ${100+lc-aw} ${ank} L ${100+lc+aw} ${ank} L ${100+p.hip+4} 168 Z"
+       fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8" stroke-linejoin="round"/>
+     <path d="M ${100-lc-6} 288 h10 M ${100-lc-4} 296 h7" stroke="var(--line)" stroke-width="1.6" stroke-dasharray="2.5 2.5"/>
+     <path d="M ${100-wb+4} 172 q4 5 9 6 M ${100+wb-4} 172 q-4 5 -9 6" fill="none" stroke="var(--line)" stroke-width="1.3"/>`;
+  },
+  shorts(p){
+    const wb=p.wa+7, lc=p.hip*0.55;
+    return `
+     <rect x="${100-wb}" y="156" width="${wb*2}" height="12" rx="4" fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8"/>
+     <circle cx="100" cy="162" r="2" fill="var(--line)"/>
+     <path d="M ${100-p.hip-5} 168 L ${100-lc-12} 240 L ${100-lc+11} 240 L ${100-1} 222 L ${100+1} 222 L ${100+lc-11} 240 L ${100+lc+12} 240 L ${100+p.hip+5} 168 Z"
+       fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8" stroke-linejoin="round"/>
+     <path d="M ${100-lc-12} 241 h23 M ${100+lc-11} 241 h23" stroke="var(--line)" stroke-width="2.4" stroke-dasharray="1.5 2.5"/>`;
+  },
+  bodycon(p){
+    const cw=(p.sh+p.wa)/2+2, wa=p.wa+2, hp=p.hip+2, hem=p.hip-1;
+    const ruche=[128,142,158,176,196].map(y=>`<path d="M ${100-cw+3} ${y} Q 100 ${y+4} ${100+cw-3} ${y}" fill="none" stroke="#7FA9DC" stroke-width="1.2" opacity=".5"/>`).join('');
+    return `
+     <line x1="${100-p.sh*0.55}" y1="104" x2="${100-cw+4}" y2="118" stroke="#9CC4F2" stroke-width="3"/>
+     <line x1="${100+p.sh*0.55}" y1="104" x2="${100+cw-4}" y2="118" stroke="#9CC4F2" stroke-width="3"/>
+     <path d="M ${100-cw} 118 Q 100 111 ${100+cw} 118
+       C ${100+cw+1} 138 ${100+wa+2} 148 ${100+wa} ${WAI}
+       C ${100+wa-1} 180 ${100+hp} 188 ${100+hp} ${HIPY}
+       L ${100+hem} 254 Q 100 260 ${100-hem} 254
+       L ${100-hp} ${HIPY}
+       C ${100-hp} 188 ${100-wa+1} 180 ${100-wa} ${WAI}
+       C ${100-wa-2} 148 ${100-cw-1} 138 ${100-cw} 118 Z"
+       fill="#9CC4F2" stroke="var(--line)" stroke-width="1.8"/>
+     ${ruche}`;
+  },
+  tiered(p){
+    const bw=p.wa+4, t2=44, t3=58, hem=70;
+    return `
+     <line x1="${100-p.sh*0.6}" y1="104" x2="${100-bw+6}" y2="116" stroke="#FFFFFF" stroke-width="3.4"/>
+     <line x1="${100+p.sh*0.6}" y1="104" x2="${100+bw-6}" y2="116" stroke="#FFFFFF" stroke-width="3.4"/>
+     <path d="M ${100-bw+4} 114 Q 100 108 ${100+bw-4} 114 L ${100+bw} 162 L ${100-bw} 162 Z" fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8"/>
+     <circle cx="100" cy="126" r="1.6" fill="var(--line)"/><circle cx="100" cy="136" r="1.6" fill="var(--line)"/><circle cx="100" cy="146" r="1.6" fill="var(--line)"/>
+     <path d="M ${100-bw} 162 L ${100-t2} 212 L ${100+t2} 212 L ${100+bw} 162 Z" fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8"/>
+     <path d="M ${100-t2} 212 L ${100-t3} 264 L ${100+t3} 264 L ${100+t2} 212 Z" fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8"/>
+     <path d="M ${100-t3} 264 L ${100-hem} 316 Q 100 326 ${100+hem} 316 L ${100+t3} 264 Z" fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8"/>
+     <path d="M ${100-t2+6} 214 v5 M 100 214 v5 M ${100+t2-6} 214 v5 M ${100-t3+8} 266 v5 M 100 266 v5 M ${100+t3-8} 266 v5"
+       stroke="var(--line)" stroke-width="1.2" opacity=".7"/>`;
+  },
+  hoodie(p){
+    const ow=p.sh+14;
+    return `
+     <ellipse cx="100" cy="99" rx="21" ry="13" fill="#A9CDF3" stroke="var(--line)" stroke-width="1.6"/>
+     <line x1="${100-p.sh+2}" y1="112" x2="${100-p.sh-13}" y2="196" stroke="#BBD7F6" stroke-width="18" stroke-linecap="round"/>
+     <line x1="${100+p.sh-2}" y1="112" x2="${100+p.sh+13}" y2="196" stroke="#BBD7F6" stroke-width="18" stroke-linecap="round"/>
+     <path d="M ${100-ow} 116 Q ${100-ow} 106 ${100-ow+10} 106 L ${100-6} 108 L ${100-6} 206 L ${100-ow+6} 206 Q ${100-ow} 206 ${100-ow} 198 Z"
+       fill="#BBD7F6" stroke="var(--line)" stroke-width="1.8"/>
+     <path d="M ${100+ow} 116 Q ${100+ow} 106 ${100+ow-10} 106 L ${100+6} 108 L ${100+6} 206 L ${100+ow-6} 206 Q ${100+ow} 206 ${100+ow} 198 Z"
+       fill="#BBD7F6" stroke="var(--line)" stroke-width="1.8"/>
+     <line x1="${100-6}" y1="110" x2="${100-6}" y2="206" stroke="#8FB4E6" stroke-width="2"/>
+     <line x1="${100+6}" y1="110" x2="${100+6}" y2="206" stroke="#8FB4E6" stroke-width="2"/>
+     <path d="M ${100-9} 118 v14 M ${100+9} 118 v14" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+     <path d="M ${100-ow+8} 182 q8 -6 16 0" fill="none" stroke="#8FB4E6" stroke-width="1.6"/>
+     <path d="M ${100+ow-8} 182 q-8 -6 -16 0" fill="none" stroke="#8FB4E6" stroke-width="1.6"/>`;
+  },
+  sneakers(p){
+    const ank=p.ankle-8;
+    const one = x => `
+     <path d="M ${x-14} ${ank+2} Q ${x-15} ${ank+14} ${x-6} ${ank+15} L ${x+11} ${ank+15} Q ${x+16} ${ank+14} ${x+15} ${ank+6} Q ${x+10} ${ank-4} ${x} ${ank-4} Q ${x-13} ${ank-4} ${x-14} ${ank+2} Z"
+       fill="#FFFFFF" stroke="var(--line)" stroke-width="1.8"/>
+     <path d="M ${x-14} ${ank+9} L ${x+15} ${ank+9}" stroke="#BFD9F7" stroke-width="2.4"/>
+     <path d="M ${x-6} ${ank} h11 M ${x-6} ${ank+4} h11" stroke="var(--line)" stroke-width="1.4"/>`;
+    return one(89)+one(111);
+  },
+  heartGlasses(){
+    return `${heart(87,57,9.5,'#2B2133')}${heart(113,57,9.5,'#2B2133')}
+     <line x1="94" y1="55" x2="106" y2="55" stroke="#2B2133" stroke-width="2.6"/>
+     <circle cx="84" cy="54" r="2" fill="#F5A8CC" opacity=".85"/>`;
+  },
+  miniBag(p){
+    const x=100+p.sh+13, y=186;
+    return `
+     <path d="M ${x-9} ${y} Q ${x} ${y-14} ${x+9} ${y}" fill="none" stroke="#E4B95C" stroke-width="2.2"/>
+     <rect x="${x-13}" y="${y}" width="26" height="19" rx="5" fill="#BFD9F7" stroke="var(--line)" stroke-width="1.8"/>
+     <path d="M ${x-13} ${y+7} h26" stroke="var(--line)" stroke-width="1.4"/>
+     <circle cx="${x}" cy="${y+9}" r="2.4" fill="#E4B95C"/>`;
+  },
+};
+
+/* 타이트 경고 표시 (밀착 핏 && 사이즈 아슬) */
+function stretchMarks(p){
+  return `<g stroke="#E8956B" stroke-width="1.6" stroke-linecap="round" opacity=".9">
+    <path d="M ${100-p.wa-9} 158 l-5 -3 M ${100-p.wa-9} 164 l-6 0 M ${100-p.wa-9} 170 l-5 3"/>
+    <path d="M ${100+p.wa+9} 158 l5 -3 M ${100+p.wa+9} 164 l6 0 M ${100+p.wa+9} 170 l5 3"/>
+  </g>`;
+}
+
+/* =============== 인형 전체 렌더 =============== */
+function dollSVG(st, opts){
+  opts = opts||{};
+  const p = bodyP(st), skin = SKINS[st.skin];
+  const w = st.worn;
+  const layer = id => { const it = id && byId(id); if(!it) return '';
+    const f = fitOf(it, st);
+    return GARB[it.id](p) + ((it.hug && (!f.sizeOk || f.snug)) ? stretchMarks(p) : ''); };
+  const accs = (w.acc||[]).map(layer).join('');
+  return `<svg viewBox="0 0 200 445" role="img" aria-label="내 아바타 인형">
+    <defs>
+      <pattern id="stripes" width="14" height="24" patternUnits="userSpaceOnUse">
+        <rect width="7" height="24" fill="#9CC4F2" opacity=".5"/>
+      </pattern>
+      <radialGradient id="fairyG" cx="50%" cy="42%" r="65%">
+        <stop offset="0%" stop-color="#FFE9F3"/><stop offset="100%" stop-color="#F5A8CC"/>
+      </radialGradient>
+      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+    </defs>
+    ${opts.pedestal===false?'':pedestal()}
+    <rect x="93" y="86" width="14" height="16" rx="5" fill="${skin}"/>
+    ${limbs(p, skin)}
+    <path d="${torsoPath(p)}" fill="${skin}"/>
+    ${underwear(p)}
+    ${layer(w.shoes)}
+    ${layer(w.bottom)}
+    ${layer(w.dress)}
+    ${layer(w.top)}
+    ${layer(w.outer)}
+    ${headSVG(st.head)}
+    ${accs}
+  </svg>`;
+}
+function miniTypeSVG(type){
+  const st = {type, weight:52, height:162, skin:0, head:'plush', worn:DEFAULT.worn};
+  const p = bodyP(st);
+  return `<svg viewBox="30 80 140 260" aria-hidden="true">
+    ${limbs(p,'#E7F1FC').replace(/stroke="#E7F1FC"/g,'stroke="var(--accent)" opacity=".55"')}
+    <path d="${torsoPath(p)}" fill="var(--accent)"/>
+  </svg>`;
+}
+function thumbSVG(item){
+  const g = GARB[item.id](DEFP);
+  return `<svg viewBox="${item.thumb}" aria-hidden="true">
+    <defs>
+      <radialGradient id="fairyG2" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="#FFE9F3"/><stop offset="100%" stop-color="#F5A8CC"/></radialGradient>
+    </defs>${g}</svg>`;
+}
+
+/* =============== UI 렌더 =============== */
+const $ = s => document.querySelector(s);
+function fmt(n){ return n.toLocaleString('ko-KR'); }
+function heartsStr(n){ return '♥'.repeat(n)+'♡'.repeat(3-n); }
+
+function renderStage(){
+  $('#dollbox').innerHTML = dollSVG(S);
+  $('#nametag').textContent = `${HEADNAME[S.head]} · ${S.type} 체형 · ${S.height}cm ${S.weight}kg · ${mySize(S)}`;
+}
+function renderTabs(){
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected', t.dataset.tab===S.tab));
+}
+function isWorn(item){
+  return item.cat==='acc' ? S.worn.acc.includes(item.id) : S.worn[item.cat]===item.id;
+}
+function renderPanel(){
+  renderTabs();
+  const body = $('#panelbody');
+  if(S.tab==='mydoll'){ body.innerHTML = mydollHTML(); bindMydoll(); renderFitbar(null); return; }
+  const list = ITEMS.filter(i=> S.tab==='shop' ? !i.owned : i.owned);
+  body.innerHTML = `<div class="grid">` + list.map(it=>{
+    const f = fitOf(it);
+    return `<button class="item ${isWorn(it)?'on':''}" data-id="${it.id}" aria-pressed="${isWorn(it)}">
+      ${it.owned?'':`<span class="shopchip">${it.shop}</span>`}
+      ${thumbSVG(it)}
+      <div class="nm">${it.name}</div>
+      <div class="meta">${it.owned ? it.sizes.join('·') : `<b>${fmt(it.price)}원</b>`}</div>
+      <div class="hearts" aria-label="궁합 ${f.hearts}점">${heartsStr(f.hearts)}</div>
+    </button>`;
+  }).join('') + `</div>`;
+  body.querySelectorAll('.item').forEach(el=>{
+    el.addEventListener('click', ()=> tryOn(el.dataset.id));
+  });
+  renderFitbar(S.selected);
+}
+function renderFitbar(id){
+  const bar = $('#fitbar');
+  const it = id && byId(id);
+  if(!it){ bar.hidden = true; return; }
+  const f = fitOf(it);
+  bar.hidden = false;
+  bar.innerHTML = `
+    <span class="fname">${it.name}</span> <span class="fhearts">${heartsStr(f.hearts)}</span>
+    <p><span class="${f.typeOk?'ok':'no'}">${f.typeOk?'◎':'△'}</span> ${f.typeMsg}<br>
+       <span class="${f.sizeOk&&!f.snug?'ok':'no'}">${f.sizeOk? (f.snug?'△':'◎') :'✕'}</span> ${f.sizeMsg}</p>
+    ${it.owned?'' : `<div class="buy">
+       <span class="price">${fmt(it.price)}원</span>
+       <button class="stbtn" id="buyBtn">${it.shop}에서 사러 가기 →</button>
+     </div>`}`;
+  const buy = $('#buyBtn');
+  if(buy) buy.addEventListener('click', e=>{ e.stopPropagation(); toast(`곧 ${it.shop} 연동 예정이에요 🛍️ 지금은 입어보기만!`); });
+}
+function tryOn(id){
+  const it = byId(id);
+  if(it.cat==='acc'){
+    const i = S.worn.acc.indexOf(id);
+    if(i>=0) S.worn.acc.splice(i,1); else S.worn.acc.push(id);
+  } else if(isWorn(it)){
+    S.worn[it.cat] = null;
+  } else {
+    S.worn[it.cat] = id;
+    if(it.cat==='dress'){ S.worn.top=null; S.worn.bottom=null; }
+    if(it.cat==='top'||it.cat==='bottom'){ S.worn.dress=null; }
+    if(!it.owned) toast('위시템 입어보기! 사기 전에 핏부터 확인 💙');
+  }
+  S.selected = isWorn(it)? id : null;
+  save(); renderStage(); renderPanel();
+}
+
+/* ---------- 마이돌 탭 ---------- */
+function mydollHTML(){
+  return `
+   <div class="ctl"><h4>체형</h4><div class="chips" id="typeChips">
+     ${Object.keys(TYPES).map(t=>`<button class="chip ${S.type===t?'on':''}" data-t="${t}">${t}</button>`).join('')}
+   </div></div>
+   <div class="ctl"><h4>키 · 몸무게</h4>
+     <div class="sl"><label for="h1">키</label><input id="h1" type="range" min="145" max="180" value="${S.height}"><output>${S.height}cm</output></div>
+     <div class="sl"><label for="w1">몸무게</label><input id="w1" type="range" min="40" max="85" value="${S.weight}"><output>${S.weight}kg</output></div>
+     <span class="sizebadge">추천 사이즈 ${mySize(S)}</span>
+   </div>
+   <div class="ctl"><h4>얼굴</h4><div class="headpick" id="headPick">
+     ${HEADS.map(h=>`<button class="${S.head===h?'on':''}" data-h="${h}" aria-label="${HEADNAME[h]}"><svg viewBox="55 5 90 90">${headSVG(h)}</svg></button>`).join('')}
+   </div></div>
+   <div class="ctl"><h4>피부</h4><div class="chips" id="skinPick">
+     ${SKINS.map((c,i)=>`<button class="swatch ${S.skin===i?'on':''}" data-s="${i}" style="background:${c}" aria-label="피부톤 ${i+1}"></button>`).join('')}
+   </div>
+   <button class="resetlink" id="resetAll">처음부터 다시 만들기</button></div>`;
+}
+function bindMydoll(){
+  $('#typeChips').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{S.type=b.dataset.t; save(); renderStage(); renderPanel();}));
+  const h1=$('#h1'), w1=$('#w1');
+  h1.addEventListener('input',()=>{S.height=+h1.value; h1.nextElementSibling.textContent=S.height+'cm'; save(); renderStage();});
+  w1.addEventListener('input',()=>{S.weight=+w1.value; w1.nextElementSibling.textContent=S.weight+'kg'; save(); renderStage();});
+  h1.addEventListener('change',renderPanel); w1.addEventListener('change',renderPanel);
+  $('#headPick').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{S.head=b.dataset.h; save(); renderStage(); renderPanel();}));
+  $('#skinPick').querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{S.skin=+b.dataset.s; save(); renderStage(); renderPanel();}));
+  $('#resetAll').addEventListener('click',()=>{ localStorage.removeItem('dollcloset'); location.reload(); });
+}
+
+/* =============== 온보딩 =============== */
+function obPaws(step){ return `<div class="paws">${[0,1,2].map(i=>`<span class="${i<=step?'on':''}">🐾</span>`).join('')}</div>`; }
+function renderOnboard(){
+  const ob = $('#onboard');
+  if(S.onboarded){ ob.hidden = true; return; }
+  ob.hidden = false;
+  const c = $('#obcard');
+  if(S.obStep===0) c.innerHTML = `
+    ${obPaws(0)}<h1>내 체형을 골라주세요</h1>
+    <p class="sub">정답은 없어요! 제일 비슷한 실루엣이면 충분해요 ✂</p>
+    <div class="typegrid">${Object.entries(TYPES).map(([t,v])=>`
+      <button data-t="${t}" class="${S.type===t?'on':''}">${miniTypeSVG(t)}${t}<small>${v.desc}</small></button>`).join('')}
+    </div>
+    <div class="obnav"><button class="stbtn" id="obNext">다음 →</button></div>`;
+  if(S.obStep===1) c.innerHTML = `
+    ${obPaws(1)}<h1>키와 몸무게를 알려주세요</h1>
+    <p class="sub">숫자는 이 기기 밖으로 나가지 않아요. 인형 실루엣과 사이즈 추천에만 써요 🔒</p>
+    <div class="sl"><label for="oh">키</label><input id="oh" type="range" min="145" max="180" value="${S.height}"><output>${S.height}cm</output></div>
+    <div class="sl"><label for="ow">몸무게</label><input id="ow" type="range" min="40" max="85" value="${S.weight}"><output>${S.weight}kg</output></div>
+    <p><span class="sizebadge" id="obSize">추천 사이즈 ${mySize(S)}</span></p>
+    <div class="obnav"><button class="stbtn ghost" id="obBack">←</button><button class="stbtn" id="obNext">다음 →</button></div>`;
+  if(S.obStep===2) c.innerHTML = `
+    ${obPaws(2)}<h1>오늘의 얼굴을 골라주세요</h1>
+    <p class="sub">실물 얼굴은 없어요 — 마스코트가 곧 나예요 🐱</p>
+    <div class="headpick" style="justify-content:center" id="obHeads">
+      ${HEADS.map(h=>`<button class="${S.head===h?'on':''}" data-h="${h}" aria-label="${HEADNAME[h]}"><svg viewBox="55 5 90 90">${headSVG(h)}</svg></button>`).join('')}
+    </div>
+    <div class="obnav"><button class="stbtn ghost" id="obBack">←</button><button class="stbtn" id="obStart">옷장 열기 ♥</button></div>`;
+  c.querySelectorAll('.typegrid button').forEach(b=>b.addEventListener('click',()=>{S.type=b.dataset.t; save(); renderOnboard();}));
+  const oh=$('#oh'), ow=$('#ow');
+  if(oh){ oh.addEventListener('input',()=>{S.height=+oh.value; oh.nextElementSibling.textContent=S.height+'cm'; $('#obSize').textContent='추천 사이즈 '+mySize(S); save();});
+          ow.addEventListener('input',()=>{S.weight=+ow.value; ow.nextElementSibling.textContent=S.weight+'kg'; $('#obSize').textContent='추천 사이즈 '+mySize(S); save();}); }
+  const heads=$('#obHeads');
+  if(heads) heads.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{S.head=b.dataset.h; save(); renderOnboard();}));
+  const nx=$('#obNext'); if(nx) nx.addEventListener('click',()=>{S.obStep++; save(); renderOnboard();});
+  const bk=$('#obBack'); if(bk) bk.addEventListener('click',()=>{S.obStep--; save(); renderOnboard();});
+  const st=$('#obStart'); if(st) st.addEventListener('click',()=>{S.onboarded=true; save(); renderOnboard(); renderStage(); renderPanel(); toast(`어서와요! ${HEADNAME[S.head]} 님의 옷장이 열렸어요 ♥`);});
+}
+
+/* =============== 토스트 · 배경 · 픽셀고양이 =============== */
+let toastT;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+(function sky(){
+  const box = $('#sky'), things=[];
+  for(let i=0;i<7;i++) things.push(`<span class="float heart" style="left:${(i*13+5)%92}%;top:${(i*29+8)%88}%;animation-delay:-${i*1.3}s">♥</span>`);
+  for(let i=0;i<6;i++) things.push(`<span class="float star" style="left:${(i*17+9)%90}%;top:${(i*37+20)%85}%;animation-delay:-${i*.9}s">✦</span>`);
+  for(let i=0;i<3;i++) things.push(`<span class="float cloud" style="left:${18+i*30}%;top:${(i*33+6)%70}%;animation-delay:-${i*2.1}s"></span>`);
+  box.innerHTML = things.join('');
+})();
+(function pxcat(){
+  const el = $('#pxcat'), P=4, INK='#2B2133';
+  const A = ['...........#','..........##','#......####.','############','.###########','.#..#...#..#','.#..#...#..#'];
+  const B = ['#...........','##..........','.#.....####.','############','.###########','..#..#..#..#','..#..#..#..#'];
+  function shad(map){ const out=[]; map.forEach((row,y)=>{ [...row].forEach((ch,x)=>{ if(ch==='#') out.push(`${x*P}px ${y*P}px 0 0 ${INK}`);});}); return out.join(','); }
+  const sA=shad(A), sB=shad(B); let f=false;
+  el.style.boxShadow = sA;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(()=>{ f=!f; el.style.boxShadow = f?sB:sA; }, 380);
+})();
+
+/* =============== 부팅 =============== */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.tab=t.dataset.tab; S.selected=null; save(); renderPanel();}));
+$('#saveLook').addEventListener('click',()=>toast('오늘의 룩 저장 완료 ♥ (다음 버전: 룩북 공유)'));
+$('#undressAll').addEventListener('click',()=>{S.worn={top:null,bottom:null,dress:null,outer:null,shoes:null,acc:[]}; S.selected=null; save(); renderStage(); renderPanel();});
+renderStage(); renderPanel(); renderOnboard();
+</script>
+
+</body>
+</html>
