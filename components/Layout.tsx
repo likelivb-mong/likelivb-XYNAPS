@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { LayoutDashboard, Calendar, Users, DollarSign, CheckSquare, Menu, Bell, Command, ChevronRight, Moon, Sun, UserCircle, LogOut, FileText, CheckCircle2, AlertCircle, Clock, ArrowRightLeft, MapPinned } from 'lucide-react';
+import { LayoutDashboard, Calendar, Users, DollarSign, CheckSquare, Menu, Bell, Command, ChevronRight, Moon, Sun, UserCircle, LogOut, FileText, CheckCircle2, AlertCircle, Clock, ArrowRightLeft } from 'lucide-react';
 import { UserRole, Employee, EmployeeRank, ApprovalRequest } from '../types';
 import { RANK_LABEL } from '../constants';
 
@@ -76,7 +76,6 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange, userR
     { id: 'employees', label: '직원 관리', icon: Users },
     { id: 'payroll', label: '급여 정산', icon: DollarSign },
     { id: 'approvals', label: '승인 요청', icon: CheckSquare },
-    { id: 'passmap', label: 'PassMap', icon: MapPinned },
   ];
 
   const crewMenuItems = [
@@ -87,7 +86,6 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange, userR
     { id: 'payroll', label: '내 급여 확인', icon: DollarSign },
     { id: 'requests', label: '수정/비용 청구', icon: FileText },
     { id: 'notifications', label: '알림 기록', icon: Bell },
-    { id: 'passmap', label: 'PassMap', icon: MapPinned },
   ];
 
   const menuItems = userRole === UserRole.MANAGER ? managerMenuItems : crewMenuItems;

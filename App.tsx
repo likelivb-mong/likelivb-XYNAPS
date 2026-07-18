@@ -8,7 +8,6 @@ import ApprovalRequests from './components/ApprovalRequests';
 import CrewDashboard from './components/CrewDashboard';
 import CrewRequests from './components/CrewRequests';
 import CrewNotifications from './components/CrewNotifications';
-import PassMap from './components/PassMap';
 import Login from './components/Login';
 import { UserRole, Employee, BranchCode, EmployeeRank, AttendanceRecord, ApprovalRequest, AttendanceStatus, AttendanceTag, Schedule } from './types';
 import { supabase } from './lib/supabaseClient';
@@ -449,8 +448,6 @@ const App: React.FC = () => {
           return <Payroll attendanceData={attendanceRecords} approvalRequests={approvalRequests} />;
         case 'approvals':
           return <ApprovalRequests requests={approvalRequests} onAction={handleApprovalAction} onUndoApproval={handleUndoApproval} employees={employees} />;
-        case 'passmap':
-          return <PassMap currentUser={currentUser} />;
         default:
           return <Dashboard attendanceData={attendanceRecords} schedules={schedules} employees={employees} onForceStop={handleForceStop} />;
       }
@@ -503,8 +500,6 @@ const App: React.FC = () => {
           />;
         case 'notifications':
           return <CrewNotifications currentUser={currentUser!} requests={approvalRequests} onSubstituteAction={handleCrewSubstituteResponse} employees={employees} />;
-        case 'passmap':
-          return <PassMap currentUser={currentUser} />;
         default:
           return <CrewDashboard
             currentUser={currentUser!}
